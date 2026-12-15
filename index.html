@@ -14,7 +14,15 @@
   .az-dev{display:inline-block;margin:0 0 16px;padding:7px 16px;border-radius:999px;background:#f3c56b;color:#1c1405;font-weight:700;font-size:.95rem;letter-spacing:.02em}
   .az-free{display:inline-block;margin-top:14px;padding:6px 14px;border-radius:999px;background:rgba(243,197,107,.15);color:#f3c56b;font-weight:600;font-size:.95rem}
   @media (prefers-reduced-motion: reduce){.az-slide{transition:none!important}}
-  </style>
+  .tr-form{max-width:760px;margin:0 auto;background:#fff;border:1px solid #dce6f3;border-radius:16px;padding:28px;display:grid;gap:16px;box-shadow:0 10px 30px rgba(7,26,49,.08)}
+.tr-form label{display:grid;gap:6px;font-weight:600;color:#14324f;font-size:15px}
+.tr-form input,.tr-form select,.tr-form textarea{font:inherit;font-weight:400;padding:12px 14px;border:1px solid #c9d6e6;border-radius:10px;background:#f8fbff;color:#0b1f35;width:100%;box-sizing:border-box}
+.tr-form input:focus,.tr-form select:focus,.tr-form textarea:focus{outline:2px solid #1d6fe8;border-color:#1d6fe8;background:#fff}
+.tr-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tr-form button{justify-self:start;border:0;cursor:pointer}
+.tr-note{margin:0;color:#5b6f86;font-size:14px}
+@media(max-width:650px){.tr-row{grid-template-columns:1fr}.tr-form{padding:20px}}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -22,7 +30,7 @@
     <a href="index.html" class="brand"><span class="logo-mark">TR</span><span><b>Think<span>Right</span></b><small>TECHNOLOGIES</small></span></a>
     <button class="menu" aria-label="Toggle navigation">☰</button>
     <nav>
-      <a class="active" href="index.html">Home</a><a href="#features">Features</a><a href="#get">Get the Clock</a><a href="privacy.html">Privacy</a><a href="mailto:info@thinkrightazan.com">Contact</a>
+      <a class="active" href="index.html">Home</a><a href="#features">Features</a><a href="#get">Get the Clock</a><a href="privacy.html">Privacy</a><a href="#contact">Contact</a>
     </nav>
   </div>
 </header>
@@ -78,7 +86,20 @@
 </div></section>
 
 <section class="section" id="get"><div class="wrap section-head reveal"><p class="eyebrow blue">GET THE CLOCK</p><h2>Free for every home and Imambargah</h2><p><strong>The Shia Azan Clock is in development and being tested now. It is coming soon to Google Play and the App Store.</strong> The iPhone/iPad version is available now for testing through Apple TestFlight. For the Windows, Android or iPhone/iPad version, or to set up a clock for your Imambargah, write to us at <a href="mailto:info@thinkrightazan.com">info@thinkrightazan.com</a>.</p><p style="font-size:.9rem"><a href="privacy.html">Privacy policy</a></p><p style="font-size:.85rem">Prayer times are read from the public websites of the mosques and Imambargahs listed in the app. ThinkRight is not affiliated with them. Duas recited by Imam Dr. Usama Al-Atar are used with his permission; built-in Ziyarat recordings are from Duas.org. Live video comes from the official broadcasts of the holy shrines.</p></div></section>
-<section class="cta"><div class="wrap cta-inner"><div><p class="eyebrow">A GIFT FOR YOUR HOME</p><h2>Bring the Azan home with ThinkRight</h2><p>Free, no ads, made for the Shia community.</p></div><a class="btn light" href="mailto:info@thinkrightazan.com">Ask for the Clock →</a></div></section>
+<section class="section alt" id="contact"><div class="wrap section-head reveal"><p class="eyebrow blue">CONTACT US</p><h2>Write to us</h2><p>Questions, ideas, or your Imambargah is not in the clock yet? Send us a message and we will reply by email.</p></div>
+<div class="wrap"><form class="tr-form" action="https://formsubmit.co/info@thinkrightazan.com" method="POST">
+<input type="hidden" name="_subject" value="Message from thinkrightazan.com">
+<input type="hidden" name="_next" value="https://www.thinkrightazan.com/thanks.html">
+<input type="hidden" name="_template" value="table">
+<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+<div class="tr-row"><label>Your name<input type="text" name="name" required maxlength="80" autocomplete="name"></label>
+<label>Your email<input type="email" name="email" required maxlength="120" autocomplete="email"></label></div>
+<div class="tr-row"><label>City and country<input type="text" name="city" maxlength="80" placeholder="For example: Edmonton, Canada"></label>
+<label>Subject<select name="topic"><option>Question about the clock</option><option>Add my Imambargah</option><option>I would like a clock for my home or Imambargah</option><option>Problem or suggestion</option><option>Other</option></select></label></div>
+<label>Message<textarea name="message" rows="6" required maxlength="4000"></textarea></label>
+<button class="btn primary" type="submit">Send message</button>
+<p class="tr-note">Or email us directly: <a href="mailto:info@thinkrightazan.com">info@thinkrightazan.com</a> · Edmonton, Alberta, Canada</p>
+</form></div></section>
 </main>
 <footer><div class="wrap footer-grid"><div><a href="index.html" class="brand footer-brand"><span class="logo-mark">TR</span><span><b>Think<span>Right</span></b><small>TECHNOLOGIES</small></span></a><p>ThinkRight Shia Azan Clock — free, no ads, made for the Shia community.</p></div><div><h4>Shia Azan Clock</h4><a href="#features">Features</a><a href="#get">Get the Clock</a><a href="privacy.html">Privacy policy</a></div><div><h4>Contact</h4><span>Edmonton, Alberta, Canada</span><a href="mailto:info@thinkrightazan.com">info@thinkrightazan.com</a></div></div><div class="wrap footer-bottom"><span>© <span id="year"></span> ThinkRight Technologies, a brand of Think Right Inc.</span><span>Free for every home and Imambargah.</span></div></footer>
 <script src="script.js?v=11"></script>
