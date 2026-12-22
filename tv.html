@@ -7593,8 +7593,10 @@ body.tvkeys button:focus,body.tvkeys select:focus,body.tvkeys input:focus,body.t
   var origPlay = window.playAzan, origStop = window.stopAzan;
   window.playAzan = function(prayer, test) {
     busy = true;
+    tvTried = {};
     azanAudio.muted = false;
     var r = origPlay.apply(this, arguments);
+    busy = true;
     try {
       window.thinkrightLive && window.thinkrightLive.close();
     } catch (e) {
@@ -7625,6 +7627,22 @@ body.tvkeys button:focus,body.tvkeys select:focus,body.tvkeys input:focus,body.t
     start.hidden = true;
     window.playAzan("Test", true);
   };
+  var tvTried = {};
+  azanAudio.addEventListener("error", function() {
+    if (!busy) return;
+    var cs = String(azanAudio.src || ""), next = null;
+    [BUILT_IN, BUILT_IN2].forEach(function(v) {
+      var base = v.orig || (/^blob:/.test(v.src) ? null : v.src);
+      if (!base) return;
+      if (cs === v.src && /^blob:/.test(cs)) next = base;
+      else if (cs.indexOf(base) >= 0) next = base.replace(/\.m4a$/, ".mp3");
+      if (next) v.src = next;
+    });
+    if (!next || next === cs || tvTried[next]) return;
+    tvTried[next] = 1;
+    azanAudio.src = next; azanAudio.load();
+    var p = azanAudio.play(); if (p && p.catch) p.catch(function() {});
+  });
   document.getElementById("tvStop").onclick = function() {
     window.stopAzan(false);
   };
@@ -7633,7 +7651,7 @@ body.tvkeys button:focus,body.tvkeys select:focus,body.tvkeys input:focus,body.t
       fetch(v.src).then(function(r) {
         return r.ok ? r.blob() : null;
       }).then(function(b) {
-        if (b && b.size > 1e5) v.src = URL.createObjectURL(b);
+        if (b && b.size > 1e5) { v.orig = v.orig || v.src; v.src = URL.createObjectURL(new Blob([b], { type: "audio/mp4" })); }
       }).catch(function() {
       });
     } catch (e) {
