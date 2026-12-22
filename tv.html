@@ -7505,6 +7505,13 @@ body.mourn .next>#batteryBadge{background:#2a0a08;border-color:#7a3a30}
 })();
 </script>
 
+<script>(function(){function hook(){var a=null;try{a=azanAudio;}catch(e){}if(!a){setTimeout(hook,500);return;}
+var log=function(t){try{var b=document.getElementById('tvDebug');if(!b)return;var src=String(a.currentSrc||a.src||'');src=src.indexOf('blob:')===0?'memory':src.split('/').pop();
+b.textContent=b.textContent.split('\nAUDIO')[0]+'\nAUDIO '+t+' | time '+(a.currentTime||0).toFixed(1)+'s | vol '+Math.round(a.volume*100)+'% | muted '+a.muted+' | file '+src+(a.error?' | error code '+a.error.code:'');}catch(e){}};
+['play','playing','pause','ended','error','stalled','waiting','canplay','loadedmetadata','emptied','abort'].forEach(function(ev){a.addEventListener(ev,function(){log(ev);});});
+setInterval(function(){if(!a.paused)log('playing');},2000);
+var p0=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){var r=p0.apply(this,arguments);var me=this;if(r&&r.catch)r.catch(function(e){if(me===a)log('BLOCKED: '+(e&&e.name)+' '+(e&&e.message||''));});return r;};}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();})();</script>
 <!-- ===== ThinkRight Azan Clock - Samsung TV test (tv.html) ===== -->
 <style>
 #tvStart,#tvAzan{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Arial,sans-serif;color:#fff}
