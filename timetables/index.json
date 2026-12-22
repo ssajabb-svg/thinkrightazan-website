@@ -1,6 +1,8 @@
 {
- "version": 1,
+ "version": 2,
  "mosques": {
-  "hussainiedmonton.com": "hussaini-edmonton.json"
+  "hussainiedmonton.com": "hussaini-edmonton.json",
+  "jammat.org": "edmonton-jamaat-isia.json",
+  "afghanhussaini.org": "afghan-hussaini-edmonton.json"
  }
 }
