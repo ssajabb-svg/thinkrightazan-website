@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><script>(function(){var O=Intl.DateTimeFormat;try{new O('en-US',{timeZoneName:'shortOffset'});new O('en-US',{timeZoneName:'longGeneric'});return;}catch(e){}
+<html lang="en"><script>try{if(window.AbortController&&!AbortSignal.timeout){AbortSignal.timeout=function(ms){var c=new AbortController();setTimeout(function(){try{c.abort();}catch(e){}},ms);return c.signal;};}}catch(e){}</script><script>(function(){var O=Intl.DateTimeFormat;try{new O('en-US',{timeZoneName:'shortOffset'});new O('en-US',{timeZoneName:'longGeneric'});return;}catch(e){}
 function mins(zone,d){var p=new O('en-US',{timeZone:zone,hour12:false,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(d),v={};
   p.forEach(function(x){v[x.type]=+x.value;});var h=v.hour===24?0:v.hour;var u=Date.UTC(v.year,v.month-1,v.day,h,v.minute,v.second);return Math.round((u-Math.floor(d.getTime()/1000)*1000)/60000);}
 function lab(zone,d,longf){var m=mins(zone,d);if(!m)return 'GMT';var sg=m<0?'-':'+',a=Math.abs(m),h=Math.floor(a/60),mi=a%60;
@@ -1487,7 +1487,7 @@ async function refresh(force = false) {
       return await fetch(path, { headers: { "X-Clock-Token": readerToken }, cache: "no-store", signal: AbortSignal.timeout(Math.max(5e3, Math.min(45e3, deadline - Date.now()))) });
     } catch (e) {
       if (e && (e.name === "TimeoutError" || e.name === "AbortError")) return { ok: false, text: async () => "This page took too long to open." };
-      throw Error("The Windows reader is unavailable. Reopen Start_Azan_Clock.cmd.");
+      throw Error("This TV cannot read the mosque website yet. Press \"Use calculated times\".");
     }
   };
   const knownCities = new Set(Object.values(locations).flat().map((c) => c.toLowerCase()));
