@@ -1,5 +1,19 @@
 <!doctype html>
-<html lang="en"><script>(function(){var list=[];function box(){var b=document.getElementById('tvDebug');if(!b&&document.body){b=document.createElement('div');b.id='tvDebug';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:2147483647;max-width:70vw;background:#fff3b0;color:#000;font:16px/1.35 Arial,sans-serif;padding:8px 12px;border:3px solid #c00;border-radius:8px;white-space:pre-wrap';document.body.appendChild(b);}return b;}
+<html lang="en"><script>(function(){var O=Intl.DateTimeFormat;try{new O('en-US',{timeZoneName:'shortOffset'});new O('en-US',{timeZoneName:'longGeneric'});return;}catch(e){}
+function mins(zone,d){var p=new O('en-US',{timeZone:zone,hour12:false,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(d),v={};
+  p.forEach(function(x){v[x.type]=+x.value;});var h=v.hour===24?0:v.hour;var u=Date.UTC(v.year,v.month-1,v.day,h,v.minute,v.second);return Math.round((u-Math.floor(d.getTime()/1000)*1000)/60000);}
+function lab(zone,d,longf){var m=mins(zone,d);if(!m)return 'GMT';var sg=m<0?'-':'+',a=Math.abs(m),h=Math.floor(a/60),mi=a%60;
+  if(longf)return 'GMT'+sg+(h<10?'0':'')+h+':'+(mi<10?'0':'')+mi;return 'GMT'+sg+h+(mi?':'+(mi<10?'0':'')+mi:'');}
+function W(loc,opt){var t=opt&&opt.timeZoneName;
+  if(t==='shortGeneric'||t==='longGeneric'){var g=Object.assign({},opt);g.timeZoneName=t==='longGeneric'?'long':'short';return new O(loc,g);}
+  if(t==='shortOffset'||t==='longOffset'){var o2=Object.assign({},opt);delete o2.timeZoneName;var f=new O(loc,o2),zone=opt.timeZone||f.resolvedOptions().timeZone,lf=t==='longOffset';
+    var only=!['year','month','day','weekday','hour','minute','second','era','dateStyle','timeStyle'].some(function(k){return k in opt;});
+    var dd=function(d){return d==null?new Date():new Date(+d);};
+    return {format:function(d){d=dd(d);return only?lab(zone,d,lf):f.format(d)+' '+lab(zone,d,lf);},
+      formatToParts:function(d){d=dd(d);var p=only?[]:f.formatToParts(d);if(!only)p.push({type:'literal',value:' '});p.push({type:'timeZoneName',value:lab(zone,d,lf)});return p;},
+      resolvedOptions:function(){var r=f.resolvedOptions();r.timeZoneName=t;return r;}};}
+  return new O(loc,opt);}
+W.prototype=O.prototype;W.supportedLocalesOf=O.supportedLocalesOf;try{Intl.DateTimeFormat=W;}catch(e){}})();</script><script>(function(){var list=[];function box(){var b=document.getElementById('tvDebug');if(!b&&document.body){b=document.createElement('div');b.id='tvDebug';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:2147483647;max-width:70vw;background:#fff3b0;color:#000;font:16px/1.35 Arial,sans-serif;padding:8px 12px;border:3px solid #c00;border-radius:8px;white-space:pre-wrap';document.body.appendChild(b);}return b;}
 function show(){var b=box();if(!b){setTimeout(show,300);return;}var m=(navigator.userAgent.match(/(Chrome|Chromium)\/[\d.]+/)||['?'])[0];var t=(navigator.userAgent.match(/Tizen [\d.]+/)||[''])[0];
 b.textContent='TV CHECK  '+m+'  '+t+'\n'+(list.length?list.slice(0,6).join('\n'):'No errors');}
 window.addEventListener('error',function(e){list.push((e.message||'error')+' (line '+(e.lineno||'?')+')');show();},true);
