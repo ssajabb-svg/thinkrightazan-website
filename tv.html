@@ -4648,19 +4648,21 @@ body.mourn .next>#batteryBadge{background:#2a0a08;border-color:#7a3a30}
 <script>
 (function(){
   var start=document.getElementById('tvStart'),box=document.getElementById('tvAzan');
-  function unlock(){try{var a=azanAudio;a.muted=true;var p=a.play();if(p&&p.then)p.then(function(){a.pause();a.muted=false;}).catch(function(){a.muted=false;});else{a.pause();a.muted=false;}}catch(e){}
+  var busy=false;function unlock(){try{var a=azanAudio;if(!busy){a.muted=true;var p=a.play();var done=function(){if(!busy)a.pause();a.muted=false;};if(p&&p.then)p.then(done).catch(function(){a.muted=false;});else done();}}catch(e){}
     try{var d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d);}catch(e){}}
   function show(prayer,test){document.getElementById('tvAzanTitle').textContent=test?'Azan (test)':'Azan \u2022 '+prayer;
     document.getElementById('tvAzanSub').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'  \u2022  ThinkRight Shia Azan Clock';
     box.hidden=false;setTimeout(function(){document.getElementById('tvStop').focus();},50);}
-  function hide(){box.hidden=true;}
+  function hide(){box.hidden=true;busy=false;}
   var origPlay=window.playAzan,origStop=window.stopAzan;
-  window.playAzan=function(prayer,test){var r=origPlay.apply(this,arguments);show(prayer,test||prayer==='Test');return r;};
+  window.playAzan=function(prayer,test){busy=true;azanAudio.muted=false;var r=origPlay.apply(this,arguments);show(prayer,test||prayer==='Test');return r;};
   window.stopAzan=function(){hide();return origStop.apply(this,arguments);};
   try{azanAudio.addEventListener('ended',hide);}catch(e){}
   document.getElementById('tvGo').onclick=function(){unlock();start.hidden=true;};
-  document.getElementById('tvTest').onclick=function(){unlock();start.hidden=true;setTimeout(function(){window.playAzan('Test',true);},300);};
+  document.getElementById('tvTest').onclick=function(){busy=true;try{var d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d);}catch(e){}start.hidden=true;window.playAzan('Test',true);};
   document.getElementById('tvStop').onclick=function(){window.stopAzan(false);};
+
+  [BUILT_IN,BUILT_IN2].forEach(function(v){try{fetch(v.src).then(function(r){return r.ok?r.blob():null;}).then(function(b){if(b&&b.size>100000)v.src=URL.createObjectURL(b);}).catch(function(){});}catch(e){}});
   setTimeout(function(){document.getElementById('tvGo').focus();},300);
 })();
 </script>
