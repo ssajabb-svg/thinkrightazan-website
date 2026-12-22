@@ -4619,7 +4619,8 @@ body.mourn .next>#batteryBadge{background:#2a0a08;border-color:#7a3a30}
 <!-- ===== ThinkRight Azan Clock - Samsung TV test (tv.html) ===== -->
 <style>
 #tvStart,#tvAzan{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Arial,sans-serif;color:#fff}
-#tvStart{background:rgba(6,20,45,.96)}
+#tvStart{background:radial-gradient(circle at 50% 35%,#24406e 0%,#0a1a33 55%,#050c19 100%)}
+#tvStart .kaaba{width:200px;height:192px;margin-bottom:34px}#tvStart .kaaba:before{top:32px;height:20px}#tvStart .kaaba:after{left:74px;width:52px;height:92px}
 #tvStart h1{font-size:54px;margin:0 0 16px}
 #tvStart p{font-size:28px;opacity:.85;margin:6px 0 30px;max-width:1100px}
 .tvBtn{font-size:34px;padding:22px 46px;margin:12px;border-radius:18px;border:4px solid #fff;background:#1d5fd1;color:#fff;cursor:pointer}
@@ -4634,8 +4635,9 @@ body.mourn .next>#batteryBadge{background:#2a0a08;border-color:#7a3a30}
 #tvAzanHint{font-size:24px;opacity:.6}
 </style>
 <div id="tvStart">
-  <h1>ThinkRight Azan Clock &ndash; TV test</h1>
-  <p>Press <b>OK</b> on your remote to start. The TV needs one press so it is allowed to play the Azan sound later.</p>
+  <div class="kaaba" aria-hidden="true"></div>
+  <h1>ThinkRight Shia Azan Clock</h1>
+  <p>Press <b>OK</b> on your remote to start. The TV needs one press so it is allowed to play the Azan sound.</p>
   <div><button class="tvBtn" id="tvGo">Start the clock</button><button class="tvBtn" id="tvTest">Test the Azan now</button></div>
 </div>
 <div id="tvAzan" hidden>
@@ -4643,7 +4645,7 @@ body.mourn .next>#batteryBadge{background:#2a0a08;border-color:#7a3a30}
   <h2 id="tvAzanTitle">Azan</h2>
   <div id="tvAzanSub">ThinkRight Shia Azan Clock</div>
   <button class="tvBtn" id="tvStop">Stop</button>
-  <div id="tvAzanHint">Press OK on the remote to stop</div>
+  <div id="tvAzanHint">Press OK or Back on the remote to stop</div>
 </div>
 <script>
 (function(){
@@ -4663,6 +4665,10 @@ body.mourn .next>#batteryBadge{background:#2a0a08;border-color:#7a3a30}
   document.getElementById('tvStop').onclick=function(){window.stopAzan(false);};
 
   [BUILT_IN,BUILT_IN2].forEach(function(v){try{fetch(v.src).then(function(r){return r.ok?r.blob():null;}).then(function(b){if(b&&b.size>100000)v.src=URL.createObjectURL(b);}).catch(function(){});}catch(e){}});
+  try{history.pushState({tv:1},'');}catch(e){}
+  addEventListener('popstate',function(){if(!box.hidden){window.stopAzan(false);}try{history.pushState({tv:1},'');}catch(e){}});
+  try{if(window.tizen&&tizen.tvinputdevice)tizen.tvinputdevice.registerKey('Return');}catch(e){}
+  addEventListener('keydown',function(e){var k=e.keyCode;if((k===10009||k===27||k===8||k===461)&&!box.hidden){e.preventDefault();window.stopAzan(false);}},true);
   setTimeout(function(){document.getElementById('tvGo').focus();},300);
 })();
 </script>
