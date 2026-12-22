@@ -1,5 +1,10 @@
 <!doctype html>
-<html lang="en"><script>try {
+<html lang="en"><script>(function(){var list=[];function box(){var b=document.getElementById('tvDebug');if(!b&&document.body){b=document.createElement('div');b.id='tvDebug';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:2147483647;max-width:70vw;background:#fff3b0;color:#000;font:16px/1.35 Arial,sans-serif;padding:8px 12px;border:3px solid #c00;border-radius:8px;white-space:pre-wrap';document.body.appendChild(b);}return b;}
+function show(){var b=box();if(!b){setTimeout(show,300);return;}var m=(navigator.userAgent.match(/(Chrome|Chromium)\/[\d.]+/)||['?'])[0];var t=(navigator.userAgent.match(/Tizen [\d.]+/)||[''])[0];
+b.textContent='TV CHECK  '+m+'  '+t+'\n'+(list.length?list.slice(0,6).join('\n'):'No errors');}
+window.addEventListener('error',function(e){list.push((e.message||'error')+' (line '+(e.lineno||'?')+')');show();},true);
+window.addEventListener('unhandledrejection',function(e){list.push('promise: '+(e.reason&&e.reason.message||e.reason));show();});
+window.addEventListener('load',function(){setTimeout(show,4000);});})();</script><script>try {
   var k = "thinkright-live-v1", c = JSON.parse(localStorage.getItem(k) || "{}");
   c.on = false;
   localStorage.setItem(k, JSON.stringify(c));
