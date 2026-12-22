@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en"><script>try{var k='thinkright-live-v1',c=JSON.parse(localStorage.getItem(k)||'{}');c.on=false;localStorage.setItem(k,JSON.stringify(c));}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no">
 <style>html,body{touch-action:pan-x pan-y}#timetableDiscovery{display:none!important}   /* v2.6.0 Google Play: no AI search */
@@ -4633,6 +4633,9 @@ body.mourn .next>#batteryBadge{background:#2a0a08;border-color:#7a3a30}
 #tvAzanTitle{font-size:84px;font-weight:700;margin:0}
 #tvAzanSub{font-size:34px;opacity:.85;margin:16px 0 34px}
 #tvAzanHint{font-size:24px;opacity:.6}
+body.idle .tools:focus-within{opacity:1}
+body.tvkeys button:focus,body.tvkeys select:focus,body.tvkeys input:focus,body.tvkeys a:focus,body.tvkeys summary:focus,body.tvkeys [tabindex]:focus{outline:5px solid #f2b705!important;outline-offset:3px;box-shadow:0 0 0 9px rgba(242,183,5,.35)!important}
+
 </style>
 <div id="tvStart">
   <div class="kaaba" aria-hidden="true"></div>
@@ -4655,9 +4658,9 @@ body.mourn .next>#batteryBadge{background:#2a0a08;border-color:#7a3a30}
   function show(prayer,test){document.getElementById('tvAzanTitle').textContent=test?'Azan (test)':'Azan \u2022 '+prayer;
     document.getElementById('tvAzanSub').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'  \u2022  ThinkRight Shia Azan Clock';
     box.hidden=false;setTimeout(function(){document.getElementById('tvStop').focus();},50);}
-  function hide(){box.hidden=true;busy=false;}
+  function hide(){var was=!box.hidden;box.hidden=true;busy=false;if(was&&start.hidden)setTimeout(function(){var b=document.getElementById('settingsButton');if(b)b.focus();},100);}
   var origPlay=window.playAzan,origStop=window.stopAzan;
-  window.playAzan=function(prayer,test){busy=true;azanAudio.muted=false;var r=origPlay.apply(this,arguments);show(prayer,test||prayer==='Test');return r;};
+  window.playAzan=function(prayer,test){busy=true;azanAudio.muted=false;var r=origPlay.apply(this,arguments);try{window.thinkrightLive&&window.thinkrightLive.close();}catch(e){}show(prayer,test||prayer==='Test');return r;};
   window.stopAzan=function(){hide();return origStop.apply(this,arguments);};
   try{azanAudio.addEventListener('ended',hide);}catch(e){}
   document.getElementById('tvGo').onclick=function(){unlock();start.hidden=true;};
@@ -4669,6 +4672,40 @@ body.mourn .next>#batteryBadge{background:#2a0a08;border-color:#7a3a30}
   addEventListener('popstate',function(){if(!box.hidden){window.stopAzan(false);}try{history.pushState({tv:1},'');}catch(e){}});
   try{if(window.tizen&&tizen.tvinputdevice)tizen.tvinputdevice.registerKey('Return');}catch(e){}
   addEventListener('keydown',function(e){var k=e.keyCode;if((k===10009||k===27||k===8||k===461)&&!box.hidden){e.preventDefault();window.stopAzan(false);}},true);
+
+  // Remote control: the ring moves between buttons, the middle button (OK) presses the highlighted one.
+  function seen(el){if(el.disabled||el.closest('[hidden]'))return false;var r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;
+    var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none')return false;
+    var dd=el.closest('details');if(dd&&!dd.open&&el.tagName!=='SUMMARY'&&!el.closest('summary'))return false;return true;}
+  function layer(){if(!box.hidden)return box;if(!start.hidden)return start;
+    var fr=document.getElementById('trFirst');if(fr)return fr;var lv=document.getElementById('liveBox');if(lv&&!lv.hidden)return lv;
+    var st=document.getElementById('settings');if(st&&st.open)return st;return document;}
+  function items(){var L=layer();return [].slice.call(L.querySelectorAll('button,select,input:not([type=hidden]),a[href],textarea,summary,[tabindex]:not([tabindex="-1"])')).filter(function(el){
+      if(L===document){var st=document.getElementById('settings');if(st&&st.contains(el))return false;}return seen(el);});}
+  function move(dir){var list=items();if(!list.length)return;var cur=document.activeElement;
+    if(!cur||list.indexOf(cur)<0){list[0].focus();return;}
+    var a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2,best=null,bs=1e12;
+    list.forEach(function(el){if(el===cur)return;var b=el.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2,dx=bx-ax,dy=by-ay,main,side;
+      if(dir==='left'){main=-dx;side=dy;}else if(dir==='right'){main=dx;side=dy;}else if(dir==='up'){main=-dy;side=dx;}else{main=dy;side=dx;}
+      if(main<=4)return;var sc=main+Math.abs(side)*2.5;if(sc<bs){bs=sc;best=el;}});
+    if(best){best.focus();try{best.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}}}
+  var KEYS={37:'left',38:'up',39:'right',40:'down'};
+  addEventListener('keydown',function(e){var d=KEYS[e.keyCode];document.body.classList.add('tvkeys');
+    try{document.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,clientX:innerWidth-40,clientY:40}));}catch(x){}
+    var t=e.target;
+    if(d){if(t&&t.tagName==='SELECT'&&(d==='up'||d==='down')&&t.matches(':focus-within')&&false)return;
+      if(t&&(t.tagName==='INPUT'&&/^(text|number|search|email|url|tel)$/.test(t.type)||t.tagName==='TEXTAREA')&&(d==='left'||d==='right'))return;
+      e.preventDefault();move(d);return;}
+    if(e.keyCode===13&&t&&t.tagName==='INPUT'&&/^(checkbox|radio)$/.test(t.type)){e.preventDefault();t.click();return;}
+    if((e.keyCode===10009||e.keyCode===27||e.keyCode===8&&!(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName)))&&box.hidden){
+      var lv=document.getElementById('liveBox'),st=document.getElementById('settings');
+      if(lv&&!lv.hidden&&window.thinkrightLive){e.preventDefault();window.thinkrightLive.close();return;}
+      if(st&&st.open){e.preventDefault();st.open=false;var b=document.getElementById('settingsButton');if(b)b.focus();}}
+  },true);
+  addEventListener('popstate',function(){var st=document.getElementById('settings'),lv=document.getElementById('liveBox');
+    if(lv&&!lv.hidden&&window.thinkrightLive)window.thinkrightLive.close();else if(st&&st.open){st.open=false;var b=document.getElementById('settingsButton');if(b)b.focus();}});
+  document.getElementById('tvGo').addEventListener('click',function(){setTimeout(function(){var f=document.querySelector('#trFirst button');var b=f||document.getElementById('settingsButton');if(b)b.focus();},400);});
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#trFirst')&&document.body.classList.contains('tvkeys'))setTimeout(function(){var b=document.getElementById('settingsButton');if(b)b.focus();},300);},true);
   setTimeout(function(){document.getElementById('tvGo').focus();},300);
 })();
 </script>
